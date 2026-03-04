@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.takeout.mapper.TakeoutOrderMapper">
+    
+    <resultMap type="TakeoutOrder" id="TakeoutOrderResult">
+        <result property="id"    column="id"    />
+        <result property="orderSn"    column="order_sn"    />
+        <result property="userId"    column="user_id"    />
+        <result property="merchantId"    column="merchant_id"    />
+        <result property="totalAmount"    column="total_amount"    />
+        <result property="payAmount"    column="pay_amount"    />
+        <result property="status"    column="status"    />
+        <result property="payTime"    column="pay_time"    />
+        <result property="deliveryAddress"    column="delivery_address"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <resultMap id="TakeoutOrderTakeoutOrderItemResult" type="TakeoutOrder" extends="TakeoutOrderResult">
+        <collection property="orderItemList" notNullColumn="sub_id" javaType="java.util.List" resultMap="TakeoutOrderItemResult" />
+    </resultMap>
+
+    <resultMap type="TakeoutOrderItem" id="TakeoutOrderItemResult">
+        <result property="id"    column="sub_id"    />
+        <result property="orderId"    column="sub_order_id"    />
+        <result property="dishId"    column="sub_dish_id"    />
+        <result property="dishName"    column="sub_dish_name"    />
+        <result property="price"    column="sub_price"    />
+        <result property="quantity"    column="sub_quantity"    />
+    </resultMap>
+
+    <sql id="selectTakeoutOrderVo">
+        select id, order_sn, user_id, merchant_id, total_amount, pay_amount, status, pay_time, delivery_address, create_time, update_time from takeout_order
+    </sql>
+
+    <select id="selectTakeoutOrderList" parameterType="TakeoutOrder" resultMap="TakeoutOrderResult">
+        <include refid="selectTakeoutOrderVo"/>
+        <where>  
+            <if test="orderSn != null  and orderSn != ''"> and order_sn = #{orderSn}</if>
+            <if test="userId != null "> and user_id = #{userId}</if>
+            <if test="merchantId != null "> and merchant_id = #{merchantId}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+    </select>
+    
+    <select id="selectTakeoutOrderById" parameterType="Long" resultMap="TakeoutOrderTakeoutOrderItemResult">
+        select a.id, a.order_sn, a.user_id, a.merchant_id, a.total_amount, a.pay_amount, a.status, a.pay_time, a.delivery_address, a.create_time, a.update_time,
+            b.id as sub_id, b.order_id as sub_order_id, b.dish_id as sub_dish_id, b.dish_name as sub_dish_name, b.price as sub_price, b.quantity as sub_quantity
+        from takeout_order a
+        left join takeout_order_item b on b.order_id = a.id
+        where a.id = #{id}
+    </select>
+        
+    <insert id="insertTakeoutOrder" parameterType="TakeoutOrder" useGeneratedKeys="true" keyProperty="id">
+        insert into takeout_order
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="orderSn != null and orderSn != ''">order_sn,</if>
+            <if test="userId != null">user_id,</if>
+            <if test="merchantId != null">merchant_id,</if>
+            <if test="totalAmount != null">total_amount,</if>
+            <if test="payAmount != null">pay_amount,</if>
+            <if test="status != null">status,</if>
+            <if test="payTime != null">pay_time,</if>
+            <if test="deliveryAddress != null">delivery_address,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="orderSn != null and orderSn != ''">#{orderSn},</if>
+            <if test="userId != null">#{userId},</if>
+            <if test="merchantId != null">#{merchantId},</if>
+            <if test="totalAmount != null">#{totalAmount},</if>
+            <if test="payAmount != null">#{payAmount},</if>
+            <if test="status != null">#{status},</if>
+            <if test="payTime != null">#{payTime},</if>
+            <if test="deliveryAddress != null">#{deliveryAddress},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateTakeoutOrder" parameterType="TakeoutOrder">
+        update takeout_order
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="orderSn != null and orderSn != ''">order_sn = #{orderSn},</if>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="merchantId != null">merchant_id = #{merchantId},</if>
+            <if test="totalAmount != null">total_amount = #{totalAmount},</if>
+            <if test="payAmount != null">pay_amount = #{payAmount},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="payTime != null">pay_time = #{payTime},</if>
+            <if test="deliveryAddress != null">delivery_address = #{deliveryAddress},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteTakeoutOrderById" parameterType="Long">
+        delete from takeout_order where id = #{id}
+    </delete>
+
+    <delete id="deleteTakeoutOrderByIds" parameterType="String">
+        delete from takeout_order where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+    
+    <delete id="deleteTakeoutOrderItemByOrderId" parameterType="Long">
+        delete from takeout_order_item where order_id = #{id}
+    </delete>
+
+    <insert id="batchTakeoutOrderItem">
+        insert into takeout_order_item( id, order_id, dish_id, dish_name, price, quantity) values
+		<foreach item="item" index="index" collection="list" separator=",">
+            ( #{item.id}, #{item.orderId}, #{item.dishId}, #{item.dishName}, #{item.price}, #{item.quantity})
+        </foreach>
+    </insert>
+</mapper>

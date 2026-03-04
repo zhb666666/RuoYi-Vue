@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.takeout.mapper.TakeoutMemberMapper">
+    
+    <resultMap type="TakeoutMember" id="TakeoutMemberResult">
+        <result property="id"    column="id"    />
+        <result property="openid"    column="openid"    />
+        <result property="nickname"    column="nickname"    />
+        <result property="avatar"    column="avatar"    />
+        <result property="phone"    column="phone"    />
+        <result property="points"    column="points"    />
+        <result property="balance"    column="balance"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectTakeoutMemberVo">
+        select id, openid, nickname, avatar, phone, points, balance, create_time, update_time from takeout_member
+    </sql>
+
+    <select id="selectTakeoutMemberList" parameterType="TakeoutMember" resultMap="TakeoutMemberResult">
+        <include refid="selectTakeoutMemberVo"/>
+        <where>  
+            <if test="openid != null  and openid != ''"> and openid = #{openid}</if>
+            <if test="nickname != null  and nickname != ''"> and nickname like concat('%', #{nickname}, '%')</if>
+        </where>
+    </select>
+    
+    <select id="selectTakeoutMemberById" parameterType="Long" resultMap="TakeoutMemberResult">
+        <include refid="selectTakeoutMemberVo"/>
+        where id = #{id}
+    </select>
+
+    <select id="selectTakeoutMemberByOpenid" parameterType="String" resultMap="TakeoutMemberResult">
+        <include refid="selectTakeoutMemberVo"/>
+        where openid = #{openid}
+    </select>
+        
+    <insert id="insertTakeoutMember" parameterType="TakeoutMember" useGeneratedKeys="true" keyProperty="id">
+        insert into takeout_member
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="openid != null and openid != ''">openid,</if>
+            <if test="nickname != null">nickname,</if>
+            <if test="avatar != null">avatar,</if>
+            <if test="phone != null">phone,</if>
+            <if test="points != null">points,</if>
+            <if test="balance != null">balance,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="openid != null and openid != ''">#{openid},</if>
+            <if test="nickname != null">#{nickname},</if>
+            <if test="avatar != null">#{avatar},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="points != null">#{points},</if>
+            <if test="balance != null">#{balance},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateTakeoutMember" parameterType="TakeoutMember">
+        update takeout_member
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="openid != null and openid != ''">openid = #{openid},</if>
+            <if test="nickname != null">nickname = #{nickname},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="points != null">points = #{points},</if>
+            <if test="balance != null">balance = #{balance},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteTakeoutMemberById" parameterType="Long">
+        delete from takeout_member where id = #{id}
+    </delete>
+
+    <delete id="deleteTakeoutMemberByIds" parameterType="String">
+        delete from takeout_member where id in 
+        <foreach item="id" collection="array" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>
