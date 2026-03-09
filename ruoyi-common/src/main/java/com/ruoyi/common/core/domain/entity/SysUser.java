@@ -93,6 +93,9 @@ public class SysUser extends BaseEntity
     /** 角色ID */
     private Long roleId;
 
+    /** 商家ID */
+    private Long merchantId;
+
     public SysUser()
     {
 
@@ -312,6 +315,16 @@ public class SysUser extends BaseEntity
         this.roleId = roleId;
     }
 
+    public Long getMerchantId()
+    {
+        return merchantId;
+    }
+
+    public void setMerchantId(Long merchantId)
+    {
+        this.merchantId = merchantId;
+    }
+
     @Override
     public String toString() {
         return new ToStringBuilder(this,ToStringStyle.MULTI_LINE_STYLE)
@@ -334,6 +347,7 @@ public class SysUser extends BaseEntity
             .append("updateBy", getUpdateBy())
             .append("updateTime", getUpdateTime())
             .append("remark", getRemark())
+            .append("merchantId", getMerchantId())
             .append("dept", getDept())
             .toString();
     }

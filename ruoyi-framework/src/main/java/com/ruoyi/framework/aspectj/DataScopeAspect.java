@@ -74,7 +74,7 @@ public class DataScopeAspect
             if (StringUtils.isNotNull(currentUser) && !currentUser.isAdmin())
             {
                 String permission = StringUtils.defaultIfEmpty(controllerDataScope.permission(), PermissionContextHolder.getContext());
-                dataScopeFilter(joinPoint, currentUser, controllerDataScope.deptAlias(), controllerDataScope.userAlias(), permission);
+                dataScopeFilter(joinPoint, currentUser, controllerDataScope.deptAlias(), controllerDataScope.userAlias(), controllerDataScope.merchantAlias(), permission);
             }
         }
     }
@@ -86,11 +86,27 @@ public class DataScopeAspect
      * @param user 用户
      * @param deptAlias 部门别名
      * @param userAlias 用户别名
+     * @param merchantAlias 商家别名
      * @param permission 权限字符
      */
-    public static void dataScopeFilter(JoinPoint joinPoint, SysUser user, String deptAlias, String userAlias, String permission)
+    public static void dataScopeFilter(JoinPoint joinPoint, SysUser user, String deptAlias, String userAlias, String merchantAlias, String permission)
     {
         StringBuilder sqlString = new StringBuilder();
+        
+        // 如果有商家ID，优先进行商家数据过滤
+        if (StringUtils.isNotNull(user.getMerchantId()))
+        {
+            if (StringUtils.isNotEmpty(merchantAlias))
+            {
+                sqlString.append(StringUtils.format(" OR {}.merchant_id = {} ", merchantAlias, user.getMerchantId()));
+            }
+            else
+            {
+                // 如果没有商家别名，但用户有商家ID，默认可能需要限制，这里可以根据业务调整
+                // 暂时不做强制限制，或者可以约定默认别名
+            }
+        }
+
         List<String> conditions = new ArrayList<String>();
         List<String> scopeCustomIds = new ArrayList<String>();
         user.getRoles().forEach(role -> {

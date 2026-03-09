@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.takeout.mapper.DishMapper">
+    
+    <resultMap type="Dish" id="DishResult">
+        <result property="dishId"    column="dish_id"    />
+        <result property="categoryId"    column="category_id"    />
+        <result property="merchantId"    column="merchant_id"    />
+        <result property="dishName"    column="dish_name"    />
+        <result property="price"    column="price"    />
+        <result property="image"    column="image"    />
+        <result property="inventory"    column="inventory"    />
+        <result property="salesVolume"    column="sales_volume"    />
+        <result property="status"    column="status"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+    </resultMap>
+
+    <sql id="selectDishVo">
+        select dish_id, category_id, merchant_id, dish_name, price, image, inventory, sales_volume, status, create_by, create_time, update_by, update_time, remark from takeout_dish
+    </sql>
+
+    <select id="selectDishList" parameterType="Dish" resultMap="DishResult">
+        <include refid="selectDishVo"/>
+        <where>  
+            <if test="categoryId != null "> and category_id = #{categoryId}</if>
+            <if test="merchantId != null "> and merchant_id = #{merchantId}</if>
+            <if test="dishName != null  and dishName != ''"> and dish_name like concat('%', #{dishName}, '%')</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+            <!-- 数据权限过滤 -->
+            ${params.dataScope}
+        </where>
+    </select>
+    
+    <select id="selectDishById" parameterType="Long" resultMap="DishResult">
+        <include refid="selectDishVo"/>
+        where dish_id = #{dishId}
+    </select>
+        
+    <insert id="insertDish" parameterType="Dish" useGeneratedKeys="true" keyProperty="dishId">
+        insert into takeout_dish
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="categoryId != null">category_id,</if>
+            <if test="merchantId != null">merchant_id,</if>
+            <if test="dishName != null and dishName != ''">dish_name,</if>
+            <if test="price != null">price,</if>
+            <if test="image != null">image,</if>
+            <if test="inventory != null">inventory,</if>
+            <if test="salesVolume != null">sales_volume,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="categoryId != null">#{categoryId},</if>
+            <if test="merchantId != null">#{merchantId},</if>
+            <if test="dishName != null and dishName != ''">#{dishName},</if>
+            <if test="price != null">#{price},</if>
+            <if test="image != null">#{image},</if>
+            <if test="inventory != null">#{inventory},</if>
+            <if test="salesVolume != null">#{salesVolume},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateDish" parameterType="Dish">
+        update takeout_dish
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="merchantId != null">merchant_id = #{merchantId},</if>
+            <if test="dishName != null and dishName != ''">dish_name = #{dishName},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="image != null">image = #{image},</if>
+            <if test="inventory != null">inventory = #{inventory},</if>
+            <if test="salesVolume != null">sales_volume = #{salesVolume},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where dish_id = #{dishId}
+    </update>
+
+    <delete id="deleteDishById" parameterType="Long">
+        delete from takeout_dish where dish_id = #{dishId}
+    </delete>
+
+    <delete id="deleteDishByIds" parameterType="String">
+        delete from takeout_dish where dish_id in 
+        <foreach item="dishId" collection="array" open="(" separator="," close=")">
+            #{dishId}
+        </foreach>
+    </delete>
+</mapper>
